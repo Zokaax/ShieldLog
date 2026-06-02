@@ -15,9 +15,14 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun JoinBusinessScreen(
     onBack: () -> Unit,
-    onSuccess: () -> Unit
+    onSuccess: () -> Unit,
+    viewModel: JoinBusinessViewModel
 ) {
-    var inviteCode by remember { mutableStateOf("") }
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(state.isSuccess) {
+        if (state.isSuccess) onSuccess()
+    }
 
     Scaffold(
         topBar = {
@@ -46,12 +51,22 @@ fun JoinBusinessScreen(
             )
 
             OutlinedTextField(
-                value = inviteCode,
-                onValueChange = { inviteCode = it },
+                value = state.inviteCode,
+                onValueChange = { viewModel.onCodeChange(it) },
                 label = { Text("Código de invitación") },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("") }
+                placeholder = { Text("") },
+                isError = state.error != null
             )
+
+            if (state.error != null) {
+                Text(
+                    state.error!!,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -60,7 +75,7 @@ fun JoinBusinessScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             OutlinedButton(
-                onClick = { /* TODO: Scanner */ },
+                onClick = { /* TODO: QR Scanner */ },
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium
             ) {
@@ -72,14 +87,18 @@ fun JoinBusinessScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             Button(
-                onClick = onSuccess,
+                onClick = { viewModel.joinBusiness() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .imePadding(),
                 shape = MaterialTheme.shapes.medium,
-                enabled = inviteCode.isNotBlank()
+                enabled = state.inviteCode.isNotBlank() && !state.isLoading
             ) {
-                Text("Unirse ahora")
+                if (state.isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                } else {
+                    Text("Unirse ahora")
+                }
             }
         }
     }

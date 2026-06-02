@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignUpScreen(
-    onSignUpSuccess: () -> Unit,
+    onSignUpSuccess: (name: String, email: String) -> Unit,
     onBack: () -> Unit
 ) {
     var username by remember { mutableStateOf("") }
@@ -104,7 +104,7 @@ fun SignUpScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             Button(
-                onClick = onSignUpSuccess,
+                onClick = { onSignUpSuccess(username, email) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium
             ) {

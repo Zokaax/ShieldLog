@@ -23,6 +23,7 @@ data class AddEditTemplateState(
 
 class AddEditTemplateViewModel(
     private val repository: DeviceRepository,
+    private val businessId: String,
     private val templateId: String?
 ) : ViewModel() {
 
@@ -40,7 +41,7 @@ class AddEditTemplateViewModel(
             _state.update { it.copy(isLoading = true) }
             val template = repository.getTemplateById(id)
             if (template != null) {
-                _state.update { 
+                _state.update {
                     it.copy(
                         id = template.id,
                         name = template.name,
@@ -69,7 +70,7 @@ class AddEditTemplateViewModel(
         val capitalizedLabel = if (label.isNotEmpty()) label.replaceFirstChar { it.uppercase() } else label
         _state.update { state ->
             state.copy(
-                fields = state.fields.map { 
+                fields = state.fields.map {
                     if (it.id == fieldId) it.copy(label = capitalizedLabel) else it
                 }
             )
@@ -79,8 +80,8 @@ class AddEditTemplateViewModel(
     fun onFieldTypeChange(fieldId: String, type: FieldType) {
         _state.update { state ->
             state.copy(
-                fields = state.fields.map { 
-                    if (it.id == fieldId) it.copy(type = type) else it 
+                fields = state.fields.map {
+                    if (it.id == fieldId) it.copy(type = type) else it
                 }
             )
         }
@@ -89,8 +90,8 @@ class AddEditTemplateViewModel(
     fun onFieldLockedChange(fieldId: String, isLocked: Boolean) {
         _state.update { state ->
             state.copy(
-                fields = state.fields.map { 
-                    if (it.id == fieldId) it.copy(isLockedAfterSave = isLocked) else it 
+                fields = state.fields.map {
+                    if (it.id == fieldId) it.copy(isLockedAfterSave = isLocked) else it
                 }
             )
         }
@@ -99,8 +100,8 @@ class AddEditTemplateViewModel(
     fun onFieldRequiredChange(fieldId: String, isRequired: Boolean) {
         _state.update { state ->
             state.copy(
-                fields = state.fields.map { 
-                    if (it.id == fieldId) it.copy(isRequired = isRequired) else it 
+                fields = state.fields.map {
+                    if (it.id == fieldId) it.copy(isRequired = isRequired) else it
                 }
             )
         }
@@ -109,11 +110,10 @@ class AddEditTemplateViewModel(
     fun onFieldDescriptorChange(fieldId: String, isDescriptor: Boolean) {
         _state.update { state ->
             state.copy(
-                fields = state.fields.map { 
+                fields = state.fields.map {
                     if (it.id == fieldId) {
                         it.copy(isDescriptor = isDescriptor)
                     } else {
-                        // Solo uno puede ser descriptor
                         if (isDescriptor) it.copy(isDescriptor = false) else it
                     }
                 }
@@ -124,7 +124,7 @@ class AddEditTemplateViewModel(
     fun onFieldSearchableChange(fieldId: String, isSearchable: Boolean) {
         _state.update { state ->
             state.copy(
-                fields = state.fields.map { 
+                fields = state.fields.map {
                     if (it.id == fieldId) it.copy(isSearchable = isSearchable) else it
                 }
             )
@@ -184,8 +184,9 @@ class AddEditTemplateViewModel(
             val template = DeviceTemplate(
                 id = _state.value.id,
                 name = _state.value.name,
-                businessId = "default_business",
-                fields = _state.value.fields
+                businessId = businessId,
+                fields = _state.value.fields,
+                order = 0
             )
             repository.insertTemplate(template)
             _state.update { it.copy(isSaved = true) }

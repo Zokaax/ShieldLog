@@ -13,7 +13,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DeviceListViewModel(
-    private val repository: DeviceRepository
+    private val repository: DeviceRepository,
+    private val businessId: String
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DeviceListState())
@@ -26,11 +27,7 @@ class DeviceListViewModel(
     private fun loadData() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
-            
-            // For now, using a hardcoded businessId until we have onboarding/auth
-            val businessId = "default_business"
-            
-            // Inicializar estados por defecto si no existen
+
             initDefaultStatuses(businessId)
 
             combine(
@@ -38,8 +35,9 @@ class DeviceListViewModel(
                 repository.getTemplates(businessId),
                 repository.getStatuses(businessId)
             ) { devices, templates, statuses ->
+                val business = repository.getBusinessById(businessId)
                 _state.value.copy(
-                    businessName = "ServiTec Express",
+                    businessName = business?.name ?: "ShieldLog",
                     devices = devices,
                     templates = templates,
                     statuses = statuses,

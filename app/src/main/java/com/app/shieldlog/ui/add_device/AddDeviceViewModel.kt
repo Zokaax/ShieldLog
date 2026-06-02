@@ -26,6 +26,7 @@ data class AddDeviceState(
 
 class AddDeviceViewModel(
     private val repository: DeviceRepository,
+    private val businessId: String,
     private val deviceId: String? = null
 ) : ViewModel() {
 
@@ -64,8 +65,7 @@ class AddDeviceViewModel(
 
     private fun loadTemplates() {
         viewModelScope.launch {
-            // Using default_business for now
-            repository.getTemplates("default_business").collect { templates ->
+            repository.getTemplates(businessId).collect { templates ->
                 _state.update { it.copy(templates = templates) }
             }
         }
@@ -131,13 +131,13 @@ class AddDeviceViewModel(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, validationError = null) }
             
-            val statuses = repository.getStatuses("default_business").first()
+            val statuses = repository.getStatuses(businessId).first()
             val initialStatusId = statuses.minByOrNull { it.order }?.id ?: ""
 
             val device = Device(
                 id = if (deviceId != null && deviceId != "{deviceId}") deviceId else UUID.randomUUID().toString(),
                 templateId = template.id,
-                businessId = "default_business",
+                businessId = businessId,
                 clientName = currentState.clientName,
                 clientId = currentState.clientId,
                 status = initialStatusId,

@@ -14,9 +14,14 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun CreateBusinessScreen(
     onBack: () -> Unit,
-    onSuccess: () -> Unit
+    onSuccess: () -> Unit,
+    viewModel: CreateBusinessViewModel
 ) {
-    var businessName by remember { mutableStateOf("") }
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(state.isSuccess) {
+        if (state.isSuccess) onSuccess()
+    }
 
     Scaffold(
         topBar = {
@@ -53,24 +58,38 @@ fun CreateBusinessScreen(
             )
 
             OutlinedTextField(
-                value = businessName,
-                onValueChange = { businessName = it },
+                value = state.businessName,
+                onValueChange = { viewModel.onNameChange(it) },
                 label = { Text("Nombre de la empresa") },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("") }
+                placeholder = { Text("") },
+                isError = state.error != null
             )
+
+            if (state.error != null) {
+                Text(
+                    state.error!!,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
 
             Spacer(modifier = Modifier.weight(1f))
 
             Button(
-                onClick = onSuccess,
+                onClick = { viewModel.createBusiness() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .imePadding(),
                 shape = MaterialTheme.shapes.medium,
-                enabled = businessName.isNotBlank()
+                enabled = state.businessName.isNotBlank() && !state.isLoading
             ) {
-                Text("Crear y Continuar")
+                if (state.isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                } else {
+                    Text("Crear y Continuar")
+                }
             }
         }
     }

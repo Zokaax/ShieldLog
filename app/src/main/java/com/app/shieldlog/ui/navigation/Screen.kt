@@ -26,6 +26,10 @@ sealed class Screen(val route: String) {
     object TemplateManagement : Screen("template_management")
     object StatusManagement : Screen("status_management")
     object MemberManagement : Screen("member_management")
+    object RoleManagement : Screen("role_management")
+    object AddEditRole : Screen("add_edit_role/{roleId}") {
+        fun createRoute(roleId: String) = "add_edit_role/$roleId"
+    }
     object AddEditTemplate : Screen("add_edit_template/{templateId}") {
         fun createRoute(templateId: String) = "add_edit_template/$templateId"
     }

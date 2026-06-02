@@ -39,6 +39,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import coil3.compose.AsyncImage
 import com.app.shieldlog.domain.model.FieldType
+import com.app.shieldlog.ui.components.ZoomableImage
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
@@ -492,7 +493,7 @@ fun AddDeviceScreen(
         }
     }
 
-    // Visor de fotos a pantalla completa (Carrusel)
+        // Visor de fotos a pantalla completa (Carrusel con zoom + swipe)
     fullscreenPhotoIndex?.let { index ->
         val pagerState = rememberPagerState(initialPage = index) { state.photos.size }
         
@@ -511,15 +512,9 @@ fun AddDeviceScreen(
                 pageSpacing = 16.dp,
                 userScrollEnabled = true
             ) { page ->
-                AsyncImage(
-                    model = state.photos[page],
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Fit
-                )
+                ZoomableImage(uri = state.photos[page])
             }
 
-            // Botones de acción superiores
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -534,6 +529,12 @@ fun AddDeviceScreen(
                 ) {
                     Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = Color.White)
                 }
+
+                Text(
+                    text = "${pagerState.currentPage + 1} / ${state.photos.size}",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium
+                )
 
                 IconButton(
                     onClick = {

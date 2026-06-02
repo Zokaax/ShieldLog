@@ -19,7 +19,8 @@ fun BusinessDashboardScreen(
     onBack: () -> Unit,
     onManageTemplates: () -> Unit,
     onManageStatuses: () -> Unit,
-    onManageMembers: () -> Unit
+    onManageMembers: () -> Unit,
+    onManageRoles: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -72,6 +73,13 @@ fun BusinessDashboardScreen(
                 subtitle = "Gestiona técnicos y administradores",
                 icon = Icons.Default.People,
                 onClick = onManageMembers
+            )
+
+            DashboardButton(
+                title = "Roles y Permisos",
+                subtitle = "Define roles y permisos personalizados",
+                icon = Icons.Default.Shield,
+                onClick = onManageRoles
             )
         }
     }

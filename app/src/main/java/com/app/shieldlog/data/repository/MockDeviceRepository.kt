@@ -61,24 +61,29 @@ class MockDeviceRepository : DeviceRepository {
     )
 
     override fun getDevices(businessId: String): Flow<List<Device>> = flowOf(devices)
-
     override suspend fun getDeviceById(id: String): Device? = devices.find { it.id == id }
-
     override suspend fun saveDevice(device: Device) {}
-
     override suspend fun updateDeviceStatus(id: String, statusId: String) {}
-
+    override suspend fun updateDeviceNotes(id: String, notes: String) {}
     override suspend fun deleteDevice(id: String) {}
-
     override fun getTemplates(businessId: String): Flow<List<DeviceTemplate>> = flowOf(templates)
-
     override suspend fun getTemplateById(id: String): DeviceTemplate? = templates.find { it.id == id }
-
     override suspend fun insertTemplate(template: DeviceTemplate) {}
-
+    override suspend fun deleteTemplate(id: String) {}
     override fun getStatuses(businessId: String): Flow<List<CustomStatus>> = flowOf(emptyList())
-
     override suspend fun saveStatus(status: CustomStatus) {}
-
     override suspend fun deleteStatus(status: CustomStatus) {}
+    override suspend fun saveBusiness(business: Business) {}
+    override suspend fun getBusinessById(id: String): Business? = null
+    override suspend fun getBusinessByInviteCode(code: String): Business? = null
+    override fun getAllBusinesses(): Flow<List<Business>> = flowOf(emptyList())
+    override fun getRoles(businessId: String): Flow<List<CustomRole>> = flowOf(emptyList())
+    override suspend fun getRoleById(id: String): CustomRole? = null
+    override suspend fun saveRole(role: CustomRole) {}
+    override suspend fun getFounderRole(businessId: String): CustomRole? = null
+    override suspend fun deleteRole(role: CustomRole) {}
+    override fun getMembers(businessId: String): Flow<List<Member>> = flowOf(emptyList())
+    override suspend fun addMember(member: Member) {}
+    override suspend fun removeMember(member: Member) {}
+    override suspend fun getMemberByUser(userId: String, businessId: String): Member? = null
 }

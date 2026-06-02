@@ -52,9 +52,11 @@ import java.util.Locale
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
+
 import com.app.shieldlog.domain.model.CustomStatus
 import com.app.shieldlog.domain.model.FieldValue
 import com.app.shieldlog.ui.business.getIconFromName
+import com.app.shieldlog.ui.components.ZoomableImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -278,7 +280,7 @@ fun DeviceDetailScreen(
     fullscreenPhotoIndex?.let { index ->
         val device = state.device ?: return@let
         val pagerState = rememberPagerState(initialPage = index) { device.photos.size }
-        
+
         BackHandler {
             fullscreenPhotoIndex = null
         }
@@ -294,15 +296,9 @@ fun DeviceDetailScreen(
                 pageSpacing = 16.dp,
                 userScrollEnabled = true
             ) { page ->
-                AsyncImage(
-                    model = device.photos[page],
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Fit
-                )
+                ZoomableImage(uri = device.photos[page])
             }
 
-            // Botones de acción superiores
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -317,6 +313,12 @@ fun DeviceDetailScreen(
                 ) {
                     Icon(Icons.Default.Close, contentDescription = "Cerrar", tint = Color.White)
                 }
+
+                Text(
+                    text = "${pagerState.currentPage + 1} / ${device.photos.size}",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium
+                )
 
                 IconButton(
                     onClick = {

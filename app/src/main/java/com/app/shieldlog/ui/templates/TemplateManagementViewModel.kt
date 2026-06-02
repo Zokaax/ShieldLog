@@ -16,7 +16,8 @@ data class TemplateManagementState(
 )
 
 class TemplateManagementViewModel(
-    private val repository: DeviceRepository
+    private val repository: DeviceRepository,
+    private val businessId: String
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TemplateManagementState())
@@ -29,14 +30,16 @@ class TemplateManagementViewModel(
     private fun loadTemplates() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
-            repository.getTemplates("default_business").collect { templates ->
+            repository.getTemplates(businessId).collect { templates ->
                 _state.update { it.copy(templates = templates, isLoading = false) }
             }
         }
     }
 
     fun deleteTemplate(id: String) {
-        // TODO: Implement delete in repository if needed
+        viewModelScope.launch {
+            repository.deleteTemplate(id)
+        }
     }
 
     fun moveTemplateUp(index: Int) {
@@ -45,8 +48,6 @@ class TemplateManagementViewModel(
             val templates = _state.value.templates.toMutableList()
             val item = templates.removeAt(index)
             templates.add(index - 1, item)
-            
-            // Actualizar orden en la base de datos
             templates.forEachIndexed { i, template ->
                 repository.insertTemplate(template.copy(order = i))
             }
@@ -59,8 +60,6 @@ class TemplateManagementViewModel(
             val templates = _state.value.templates.toMutableList()
             val item = templates.removeAt(index)
             templates.add(index + 1, item)
-            
-            // Actualizar orden en la base de datos
             templates.forEachIndexed { i, template ->
                 repository.insertTemplate(template.copy(order = i))
             }

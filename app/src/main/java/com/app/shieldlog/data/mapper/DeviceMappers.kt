@@ -7,17 +7,21 @@ import com.app.shieldlog.domain.model.Device
 import com.app.shieldlog.domain.model.FieldValue
 
 fun DeviceWithValues.toDomain(): Device {
+    return device.toDomain(values.map { it.toDomain() })
+}
+
+fun DeviceEntity.toDomain(values: List<FieldValue> = emptyList()): Device {
     return Device(
-        id = device.id,
-        templateId = device.templateId,
-        businessId = device.businessId,
-        clientName = device.clientName,
-        clientId = device.clientId,
-        status = device.status,
-        values = values.map { it.toDomain() },
-        photos = device.photos,
-        createdAt = device.createdAt,
-        updatedAt = device.updatedAt
+        id = id,
+        templateId = templateId,
+        businessId = businessId,
+        clientName = clientName,
+        clientId = clientId,
+        status = status,
+        values = values,
+        photos = photos,
+        createdAt = createdAt,
+        updatedAt = updatedAt
     )
 }
 
